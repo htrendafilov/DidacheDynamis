@@ -249,7 +249,7 @@ export function NotesPane({ pane }: { pane: Pane }) {
 
   const imageError = (error: unknown) => {
     const key = error instanceof NoteImageError ? `notes.imageError.${error.code}` : "notes.imageError.unknown";
-    window.alert(t(key));
+    window.alert(i18n.t(key));
   };
 
   const statusText =
