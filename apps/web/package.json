@@ -24,10 +24,10 @@
     "dexie-react-hooks": "^1.1.7",
     "dompurify": "^3.5.0",
     "dropbox": "^10.37.1",
-    "i18next": "^23.11.5",
+    "i18next": "27.2.11",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-i18next": "^14.1.2",
+    "react-i18next": "17.1.13",
     "react-resizable-panels": "^2.0.19",
     "zustand": "^4.5.2"
   },

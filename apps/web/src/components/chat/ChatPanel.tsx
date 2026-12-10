@@ -539,7 +539,7 @@ export function ChatPanel({
       const baseSummary = summarizeContext(
         sources,
         dropped,
-        t,
+        (key, opts) => (opts ? t(key, opts) : t(key)),
         budget.droppedTurns,
         budgetLimits.perSourceCap,
       );
