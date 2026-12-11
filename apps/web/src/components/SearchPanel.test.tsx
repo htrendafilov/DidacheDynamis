@@ -246,6 +246,24 @@ describe("SearchPanel", () => {
     expect(screen.queryByRole("button", { name: /Genesis 1:1/ })).not.toBeInTheDocument();
   });
 
+  it("announces results in the language selected while the search was pending", async () => {
+    let resolveSearch!: (result: ReturnType<typeof allRes>) => void;
+    search.mockReturnValueOnce(
+      new Promise<ReturnType<typeof allRes>>((resolve) => {
+        resolveSearch = resolve;
+      }),
+    );
+    await runSearch();
+    expect(screen.getByRole("status")).toHaveTextContent("Searching…");
+
+    await act(async () => {
+      await i18n.changeLanguage("bg");
+      resolveSearch(allRes());
+    });
+
+    expect(screen.getByRole("status")).toHaveTextContent("Заредени резултати: 5.");
+  });
+
   it("runs the dedicated Strong's mode with Bible text and exact morphology", async () => {
     search.mockResolvedValue({
       query: "G1722",

@@ -39,7 +39,14 @@ vi.mock("../../data/hooks", () => ({
   useGeneralBook: () => ({ loading: false, error: false, data: null }),
 }));
 
-import { clearAll as clearChatHistory, createThread, saveMessage, saveRun } from "../../chat/history";
+import {
+  clearAll as clearChatHistory,
+  createThread,
+  getMessages,
+  listThreads,
+  saveMessage,
+  saveRun,
+} from "../../chat/history";
 import { ChatDrawer } from "./ChatDrawer";
 import { ChatPanel } from "./ChatPanel";
 
@@ -1356,6 +1363,31 @@ describe("ChatPanel phase machine (M9.4 §7, §7a)", () => {
     expect(completionsCalls()).toHaveLength(2);
     expect(screen.getByText("Searched (English): resurrection, raised — no results were used")).toBeInTheDocument();
     expect(document.querySelector(".chat-context-summary")).toHaveTextContent(/The library search contributed nothing/);
+  });
+
+  it("displays and saves the summary in the language selected while awaiting confirmation", async () => {
+    buildContextMock.mockResolvedValue({ sources: [source], dropped: [] });
+    await setUp({
+      completions: [termsSse(["resurrection", "raised"]), answerSse("Отговор [S1].")],
+      search: () => searchJson(),
+    });
+    await screen.findByRole("region", { name: "Search terms" });
+
+    await act(async () => {
+      await i18n.changeLanguage("bg");
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Търси" }));
+    await screen.findByText(/Отговор/);
+    await screen.findByRole("button", { name: "Изпрати" });
+
+    const summary =
+      "1 Cor 15:20 (WEB) — 12 токена. " +
+      "Търсенето в библиотеката не допринесе с нищо; отговорът се основава само на избрания контекст.";
+    expect(screen.getByText(/^1 Cor 15:20 \(WEB\) — 12 /)).toHaveTextContent(summary);
+    const [thread] = await listThreads();
+    expect(await getMessages(thread.id)).toContainEqual(
+      expect.objectContaining({ role: "user", contextSummary: summary }),
+    );
   });
 
   it("the terms row is restored from history on reload and never enters the conversation replayed to the model", async () => {

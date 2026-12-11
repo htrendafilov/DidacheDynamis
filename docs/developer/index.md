@@ -21,7 +21,7 @@ flowchart TD
 ## System Requirements
 
 - **Python**: 3.11 or higher
-- **Node.js**: 20.19+ or 22.12+ (Node 22 is used in CI and Docker)
+- **Node.js**: 22.13 or later in the Node 22 series, or 24+. CI and Docker use Node 22.
 - **Package Managers**: `pip`, `npm`
 - **Git LFS**: required for the committed content sources under `data/sources`
 - **OS**: macOS, Linux, or WSL2

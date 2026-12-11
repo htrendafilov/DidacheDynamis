@@ -9,6 +9,7 @@ import {
   type SearchSort,
 } from "../data/api";
 import { useBooks, useStrongSources, useWorks } from "../data/hooks";
+import appI18n from "../i18n";
 import { bookName } from "../i18n/bookNames";
 import {
   loadSearchHistory,
@@ -280,7 +281,7 @@ export function SearchPanel({
         res.groups.forEach((g) => (map[g.type] = merge(g)));
         setGroups(map);
         setTabsInitialized(true);
-        setAnnouncement(t("search.resultsLoaded", { total: res.total }));
+        setAnnouncement(appI18n.t("search.resultsLoaded", { total: res.total }));
       } else {
         const res = await api.search(query, {
           ...requestOptions,
@@ -292,14 +293,14 @@ export function SearchPanel({
         if (g) {
           setGroups((prev) => ({ ...prev, [selection]: merge(g) }));
           setTabsInitialized(true);
-          setAnnouncement(t("search.resultsLoaded", { total: g.total }));
+          setAnnouncement(appI18n.t("search.resultsLoaded", { total: g.total }));
         }
       }
       return true;
     } catch {
       if (currentRequest !== requestId.current) return false;
       setError(true);
-      setAnnouncement(t("search.error"));
+      setAnnouncement(appI18n.t("search.error"));
       return false;
     } finally {
       if (currentRequest === requestId.current) setLoading(false);
@@ -567,7 +568,7 @@ export function SearchPanel({
           },
         }));
         setAnnouncement(
-          t("search.resultsAppended", {
+          appI18n.t("search.resultsAppended", {
             count: g.hits.length,
             shown: current.hits.length + g.hits.length,
             total: g.total,
@@ -577,7 +578,7 @@ export function SearchPanel({
     } catch {
       if (currentRequest !== requestId.current) return;
       setError(true);
-      setAnnouncement(t("search.error"));
+      setAnnouncement(appI18n.t("search.error"));
     } finally {
       if (currentRequest === requestId.current) setLoadingMore(false);
     }

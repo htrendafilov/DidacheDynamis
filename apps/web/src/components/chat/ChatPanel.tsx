@@ -44,6 +44,7 @@ import {
 } from "../../chat/turn";
 import type { ContextChip, DroppedSource, StudySource } from "../../chat/types";
 import { useWorks } from "../../data/hooks";
+import i18n from "../../i18n";
 import { useStore, type PaneSourceType } from "../../state/store";
 import { ChatDisclaimer } from "./ChatDisclaimer";
 import { ChatMessage } from "./ChatMessage";
@@ -539,7 +540,7 @@ export function ChatPanel({
       const baseSummary = summarizeContext(
         sources,
         dropped,
-        t,
+        (key, opts) => (opts ? i18n.t(key, opts) : i18n.t(key)),
         budget.droppedTurns,
         budgetLimits.perSourceCap,
       );
@@ -547,7 +548,7 @@ export function ChatPanel({
       // answer's evidence — the summary says so, as the terms row does.
       const contextSummary =
         opts.expansion && !opts.expansion.contributed
-          ? `${baseSummary} ${t("chat.expansion.summaryNoContribution")}`
+          ? `${baseSummary} ${i18n.t("chat.expansion.summaryNoContribution")}`
           : baseSummary;
       setMessages((prev) => prev.map((m) => (m.id === userId ? { ...m, contextSummary } : m)));
       // buildContext only resolves after the user message is already saved (needed

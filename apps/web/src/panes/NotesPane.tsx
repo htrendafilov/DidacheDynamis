@@ -18,6 +18,7 @@ import {
   type Note,
   updateNote,
 } from "../data/notes";
+import i18n from "../i18n";
 import { bookName } from "../i18n/bookNames";
 import { NoteImageError } from "../notes/images";
 import { printNotesToPdf } from "../notes/print";
@@ -46,7 +47,7 @@ function downloadJson(filename: string, data: unknown): void {
 }
 
 export function NotesPane({ pane }: { pane: Pane }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const panes = useStore((state) => state.panes);
   const goToRef = useStore((state) => state.goToRef);
   const changePaneType = useStore((state) => state.changePaneType);
@@ -98,7 +99,7 @@ export function NotesPane({ pane }: { pane: Pane }) {
   const noteLabel = (note: Note) =>
     note.kind === "passage" && note.osis && note.chapter
       ? refLabel(note.osis, note.chapter, note.verseStart, note.verseEnd)
-      : note.title || t("notes.untitled");
+      : note.title || i18n.t("notes.untitled");
 
   const topics = notes.filter((note) => note.kind === "topic");
   const passages = notes.filter((note) => note.kind === "passage");
@@ -143,7 +144,7 @@ export function NotesPane({ pane }: { pane: Pane }) {
 
   const flushOrWarn = async (): Promise<boolean> => {
     const saved = await saveQueue.flushAll();
-    if (!saved) window.alert(t("notes.saveFailed"));
+    if (!saved) window.alert(i18n.t("notes.saveFailed"));
     return saved;
   };
 
@@ -173,7 +174,7 @@ export function NotesPane({ pane }: { pane: Pane }) {
 
   const newTopic = async () => {
     if (!(await flushOrWarn())) return;
-    const title = window.prompt(t("notes.newTopicPrompt") ?? "Topic");
+    const title = window.prompt(i18n.t("notes.newTopicPrompt") ?? "Topic");
     if (!title?.trim()) return;
     const id = await createTopic(title);
     setTab("topic");
@@ -215,14 +216,14 @@ export function NotesPane({ pane }: { pane: Pane }) {
       if (!(await flushOrWarn())) return;
       const result = await importNotes(JSON.parse(await file.text()));
       window.alert(
-        t("notes.restored", {
+        i18n.t("notes.restored", {
           imported: result.imported,
           unchanged: result.unchanged,
           conflicts: result.conflicts,
         }),
       );
     } catch {
-      window.alert(t("notes.restoreFailed"));
+      window.alert(i18n.t("notes.restoreFailed"));
     }
   };
 
@@ -236,7 +237,7 @@ export function NotesPane({ pane }: { pane: Pane }) {
     if (!(await flushOrWarn())) return;
     printNotesToPdf(
       await listNotes(),
-      `${t("app.title")} — ${t("source.notes")}`,
+      `${i18n.t("app.title")} — ${i18n.t("source.notes")}`,
       refLabel,
     );
   };
@@ -248,7 +249,7 @@ export function NotesPane({ pane }: { pane: Pane }) {
 
   const imageError = (error: unknown) => {
     const key = error instanceof NoteImageError ? `notes.imageError.${error.code}` : "notes.imageError.unknown";
-    window.alert(t(key));
+    window.alert(i18n.t(key));
   };
 
   const statusText =
